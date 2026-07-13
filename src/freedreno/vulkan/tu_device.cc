@@ -39,6 +39,7 @@
 #include "tu_descriptor_set.h"
 #include "tu_dynamic_rendering.h"
 #include "tu_image.h"
+#include "tu_gamenative_log.h"
 #include "tu_pass.h"
 #include "tu_query_pool.h"
 #include "tu_queue.h"
@@ -1851,6 +1852,13 @@ tu_physical_device_init(struct tu_physical_device *device,
    /* gen8 and onwards must use kernel UAPI for perfcntr management */
    device->is_perf_cntr_selectable &= (device->info->chip <= 7);
 
+   tu_gamenative_log(
+      "physical-device name=\"%s\" chip_id=0x%" PRIx64
+      " gpu_id=%u gen=%u gmem=%" PRIu32 " queues=%u",
+      device->name, device->dev_id.chip_id, device->dev_id.gpu_id,
+      fd_dev_gen(&device->dev_id), device->gmem_size,
+      device->num_queue_families);
+
    return VK_SUCCESS;
 
 fail_free_name:
@@ -2835,9 +2843,17 @@ tu_CreateDevice(VkPhysicalDevice physicalDevice,
 
    result = tu_drm_device_init(device);
    if (result != VK_SUCCESS) {
+      tu_gamenative_log("logical-device-create failed result=%d", result);
       vk_free(&device->vk.alloc, device);
       return result;
    }
+
+   tu_gamenative_log("logical-device-create index=%u chip_id=0x%" PRIx64
+                     " gpu_id=%u gen=%u",
+                     device->device_idx,
+                     physical_device->dev_id.chip_id,
+                     physical_device->dev_id.gpu_id,
+                     fd_dev_gen(&physical_device->dev_id));
 
    device->vk.command_buffer_ops = &tu_cmd_buffer_ops;
    device->vk.as_build_ops = &tu_as_build_ops;
