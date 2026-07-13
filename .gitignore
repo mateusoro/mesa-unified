@@ -5,5 +5,7 @@
 *.pyo
 *.out
 /build
+/build-turnip-gen8/
+/build-v32/
 .venv/
 *.mda.tar
