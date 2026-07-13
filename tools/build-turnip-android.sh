@@ -94,17 +94,18 @@ driver_description="${DRIVER_DESCRIPTION:-A8xx support; build $short_sha}"
 driver_author="${DRIVER_AUTHOR:-mateusoro}"
 driver_version="${DRIVER_VERSION:-Vulkan 1.4.352}"
 package_name="${PACKAGE_NAME:-Turnip-Gen8-$short_sha.zip}"
+gamenative_turnip_enabled="${GAMENATIVE_TURNIP_ENABLED:-true}"
 output="$build_dir/$package_name"
 
 rm -rf "$stage_dir"
 mkdir -p "$stage_dir"
 cp "$library" "$stage_dir/libvulkan_freedreno.so"
-python3 - "$stage_dir/meta.json" "$driver_name" "$driver_description" "$driver_author" "$driver_version" <<'PY'
+python3 - "$stage_dir/meta.json" "$driver_name" "$driver_description" "$driver_author" "$driver_version" "$short_sha" "$gamenative_turnip_enabled" <<'PY'
 import json
 import pathlib
 import sys
 
-path, name, description, author, version = sys.argv[1:]
+path, name, description, author, version, build_commit, enabled = sys.argv[1:]
 pathlib.Path(path).write_text(json.dumps({
     'schemaVersion': 1,
     'name': name,
@@ -115,6 +116,10 @@ pathlib.Path(path).write_text(json.dumps({
     'driverVersion': version,
     'minApi': 28,
     'libraryName': 'libvulkan_freedreno.so',
+    'gamenativeTurnip': {
+        'enabled': enabled.lower() in ('1', 'true', 'yes', 'on'),
+        'buildCommit': build_commit,
+    },
 }, indent=2) + '\n', encoding='utf-8')
 PY
 
